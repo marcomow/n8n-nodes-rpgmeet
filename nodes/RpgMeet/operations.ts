@@ -77,6 +77,28 @@ export const boardItems = (o: IDataObject): IDataObject[] => {
 	});
 };
 
+interface State {
+	people: Array<{ nickname: string }>;
+	table: { paused: boolean; locked: boolean };
+	background: { id: string };
+	music: { playing: boolean; media: { provider: string; id: string } | null };
+	initiative: { entries: Array<{ id: string; name: string }>; turn: string | null; round: number };
+	trackers: IDataObject[];
+}
+
+/** What a workflow most often asks about a table. */
+export const simple = ({ people, table, background, music, initiative, trackers }: State) => ({
+	people: people.map((p) => p.nickname),
+	turn: initiative.entries.find((e) => e.id === initiative.turn)?.name ?? null,
+	round: initiative.round,
+	turnOrder: initiative.entries.map((e) => e.name),
+	trackers,
+	background: background.id,
+	musicPlaying: music.playing,
+	paused: table.paused,
+	locked: table.locked,
+});
+
 const pictureHelp =
 	'A link to a picture, or "find: " and what it shows in English to get a freely licensed one, like "find: old lighthouse at night"';
 
@@ -102,7 +124,7 @@ const sceneFields: INodeProperties[] = [
 		name: 'backgroundImage',
 		type: 'string',
 		default: '',
-		placeholder: 'find: old lighthouse at night',
+		placeholder: 'e.g. find: old lighthouse at night',
 		description: pictureHelp,
 	},
 	{
@@ -110,7 +132,7 @@ const sceneFields: INodeProperties[] = [
 		name: 'music',
 		type: 'string',
 		default: '',
-		placeholder: 'https://www.youtube.com/watch?v=...',
+		placeholder: 'e.g. https://www.youtube.com/watch?v=...',
 		description: 'A YouTube or Spotify link that plays for everyone',
 	},
 ];
@@ -176,7 +198,7 @@ export const OPERATIONS: Record<string, Record<string, Operation>> = {
 		addNote: {
 			name: 'Add Note',
 			description: 'Put a note on the shared board',
-			action: 'Add a note to the board',
+			action: 'Add note to board',
 			method: 'POST',
 			path: '/board/items',
 			body: (read) => ({
@@ -201,7 +223,7 @@ export const OPERATIONS: Record<string, Record<string, Operation>> = {
 		addPicture: {
 			name: 'Add Picture',
 			description: 'Put a picture on the shared board',
-			action: 'Add a picture to the board',
+			action: 'Add picture to board',
 			method: 'POST',
 			path: '/board/items',
 			body: (read) => ({
@@ -218,7 +240,7 @@ export const OPERATIONS: Record<string, Record<string, Operation>> = {
 					type: 'string',
 					default: '',
 					required: true,
-					placeholder: 'find: old lighthouse at night',
+					placeholder: 'e.g. find: old lighthouse at night',
 					description: pictureHelp,
 				},
 				{
@@ -243,7 +265,7 @@ export const OPERATIONS: Record<string, Record<string, Operation>> = {
 		add: {
 			name: 'Add',
 			description: 'Add a character or creature to the turn order',
-			action: 'Add to the turn order',
+			action: 'Add to turn order',
 			method: 'POST',
 			path: '/initiative/entries',
 			body: (read) => ({ name: read<string>('name'), owner: read<string>('owner') }),
@@ -269,21 +291,21 @@ export const OPERATIONS: Record<string, Record<string, Operation>> = {
 		clear: {
 			name: 'Clear',
 			description: 'Empty the turn order',
-			action: 'Clear the turn order',
+			action: 'Clear turn order',
 			method: 'POST',
 			path: '/initiative/clear',
 		},
 		get: {
 			name: 'Get',
 			description: 'Get the turn order, whose turn it is and the round',
-			action: 'Get the turn order',
+			action: 'Get turn order',
 			method: 'GET',
 			path: '/initiative',
 		},
 		next: {
 			name: 'Next Turn',
 			description: 'Move on to the next turn',
-			action: 'Go to the next turn',
+			action: 'Go to next turn',
 			method: 'POST',
 			path: '/initiative/next',
 		},
@@ -355,7 +377,7 @@ export const OPERATIONS: Record<string, Record<string, Operation>> = {
 		delete: {
 			name: 'Delete',
 			description: 'Delete a saved scene',
-			action: 'Delete a scene',
+			action: 'Delete scene',
 			method: 'DELETE',
 			path: scenePath,
 			output: () => ({ deleted: true }),
@@ -373,7 +395,7 @@ export const OPERATIONS: Record<string, Record<string, Operation>> = {
 		play: {
 			name: 'Play',
 			description: 'Play a saved scene for everyone at the table',
-			action: 'Play a scene',
+			action: 'Play scene',
 			method: 'POST',
 			path: (read) => `${scenePath(read)}/apply`,
 			fields: [sceneField],
@@ -381,14 +403,14 @@ export const OPERATIONS: Record<string, Record<string, Operation>> = {
 		playNext: {
 			name: 'Play Next',
 			description: 'Play the saved scene after the last one',
-			action: 'Play the next scene',
+			action: 'Play next scene',
 			method: 'POST',
 			path: '/scenes/next',
 		},
 		save: {
 			name: 'Save',
 			description: 'Prepare a scene to play later. Only you see it until then.',
-			action: 'Save a scene',
+			action: 'Save scene',
 			method: 'PUT',
 			path: (read) => `/scenes/${encodeURIComponent(read<string>('sceneName'))}`,
 			body: (read) => {
@@ -435,7 +457,7 @@ export const OPERATIONS: Record<string, Record<string, Operation>> = {
 							type: 'string',
 							typeOptions: { rows: 3 },
 							default: '',
-							placeholder: 'find: portrait of a sailor',
+							placeholder: 'e.g. find: portrait of a sailor',
 							description: `Pictures that appear on the board with the scene, one per line. ${pictureHelp}.`,
 						},
 						sceneFields[2],
@@ -454,7 +476,7 @@ export const OPERATIONS: Record<string, Record<string, Operation>> = {
 		set: {
 			name: 'Set Now',
 			description: 'Change the background and music for everyone right away',
-			action: 'Set the scene now',
+			action: 'Set scene now',
 			method: 'PUT',
 			path: '/scene',
 			body: (read) => sceneParts(read<IDataObject>('sceneNow', {})),
@@ -474,7 +496,7 @@ export const OPERATIONS: Record<string, Record<string, Operation>> = {
 		clear: {
 			name: 'Cancel',
 			description: 'Cancel the next session or its poll',
-			action: 'Cancel the next session',
+			action: 'Cancel next session',
 			method: 'DELETE',
 			path: '/next-session',
 			output: () => ({ deleted: true }),
@@ -482,14 +504,14 @@ export const OPERATIONS: Record<string, Record<string, Operation>> = {
 		get: {
 			name: 'Get',
 			description: 'Get the next session or its poll',
-			action: 'Get the next session',
+			action: 'Get next session',
 			method: 'GET',
 			path: '/next-session',
 		},
 		pick: {
 			name: 'Pick Time',
 			description: 'End the poll with one of its times',
-			action: 'Pick the session time',
+			action: 'Pick session time',
 			method: 'POST',
 			path: '/next-session/pick',
 			body: (read, timezone) => ({ at: toMillis(read('at'), timezone) }),
@@ -507,7 +529,7 @@ export const OPERATIONS: Record<string, Record<string, Operation>> = {
 		set: {
 			name: 'Schedule',
 			description: 'Set the next session, or ask everyone which time suits them',
-			action: 'Schedule a session',
+			action: 'Schedule session',
 			method: 'PUT',
 			path: '/next-session',
 			body: (read, timezone) => ({
@@ -566,9 +588,21 @@ export const OPERATIONS: Record<string, Record<string, Operation>> = {
 		get: {
 			name: 'Get',
 			description: 'Get who is at the table and what is on it',
-			action: 'Get a table',
+			action: 'Get table',
 			method: 'GET',
 			path: '',
+			output: (answer: State, read: Read) =>
+				read<boolean>('simplify', true) ? simple(answer) : answer,
+			fields: [
+				{
+					displayName: 'Simplify',
+					name: 'simplify',
+					type: 'boolean',
+					default: true,
+					description:
+						'Whether to return a simplified version of the response instead of the raw data',
+				},
+			],
 		},
 		getAll: {
 			name: 'Get Many',
@@ -582,7 +616,7 @@ export const OPERATIONS: Record<string, Record<string, Operation>> = {
 		label: {
 			name: 'Set Label',
 			description: 'Give a table your own name, which only you see',
-			action: 'Label a table',
+			action: 'Label table',
 			account: true,
 			method: 'PUT',
 			path: (read) => `/me/labels/${encodeURIComponent(read<string>('table').trim())}`,
@@ -603,7 +637,7 @@ export const OPERATIONS: Record<string, Record<string, Operation>> = {
 		add: {
 			name: 'Add',
 			description: 'Add a clock, token count or timer that everyone sees',
-			action: 'Add a tracker',
+			action: 'Add tracker',
 			method: 'POST',
 			path: '/trackers',
 			body: (read) => {

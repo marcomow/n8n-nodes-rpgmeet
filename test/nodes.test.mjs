@@ -9,6 +9,7 @@ const {
 	boardItems,
 	OPERATIONS,
 	sceneParts,
+	simple,
 	toMillis,
 } = require('../dist/nodes/RpgMeet/operations.js');
 const { withoutPictures } = require('../dist/nodes/RpgMeet/RpgMeet.node.js');
@@ -96,4 +97,17 @@ test('pictures do not travel through the workflow', () => {
 		a: { image: true },
 		text: 'data',
 	});
+});
+
+test('a simplified table names whose turn it is', () => {
+	const table = simple({
+		people: [{ nickname: 'Mara', peerId: 'x' }],
+		table: { paused: false, locked: false },
+		background: { id: 'tavern' },
+		music: { playing: false, media: null },
+		initiative: { entries: [{ id: '1', name: 'Goblin' }], turn: '1', round: 2 },
+		trackers: [],
+	});
+	assert.equal(table.turn, 'Goblin');
+	assert.deepEqual(table.people, ['Mara']);
 });

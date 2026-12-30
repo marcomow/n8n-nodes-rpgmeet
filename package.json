@@ -1,6 +1,6 @@
 {
 	"name": "@rpgmeet/n8n-nodes-rpgmeet",
-	"version": "0.1.1",
+	"version": "0.1.2",
 	"description": "RPG Meet nodes for n8n: plan sessions, prepare scenes, roll dice and react to what happens at your table",
 	"license": "MIT",
 	"homepage": "https://rpgmeet.app/integrations",
