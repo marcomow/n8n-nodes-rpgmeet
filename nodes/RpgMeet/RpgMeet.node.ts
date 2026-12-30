@@ -39,6 +39,12 @@ async function getRolls(
 	return rolls.filter((r) => r.ts > after).slice(-limit);
 }
 
+/** A picture comes as megabytes of text: `true` stands for it, as in the trigger's events. */
+export const withoutPictures = (json: IDataObject): IDataObject =>
+	JSON.parse(JSON.stringify(json), (_, v) =>
+		typeof v === 'string' && v.startsWith('data:image/') ? true : v,
+	);
+
 // Programmatic: the roll history is paged by the oldest roll's ID, and dates go out as numbers.
 export class RpgMeet implements INodeType {
 	description: INodeTypeDescription = {
@@ -128,7 +134,7 @@ export class RpgMeet implements INodeType {
 					: answer
 						? [answer]
 						: []) as IDataObject[]) {
-					out.push({ json, pairedItem: { item: i } });
+					out.push({ json: withoutPictures(json), pairedItem: { item: i } });
 				}
 			} catch (error) {
 				if (this.continueOnFail()) {

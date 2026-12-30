@@ -11,6 +11,7 @@ const {
 	sceneParts,
 	toMillis,
 } = require('../dist/nodes/RpgMeet/operations.js');
+const { withoutPictures } = require('../dist/nodes/RpgMeet/RpgMeet.node.js');
 const { flatTables } = require('../dist/nodes/RpgMeet/transport.js');
 const { isSigned } = require('../dist/nodes/RpgMeet/signature.js');
 
@@ -88,4 +89,11 @@ test('only a body signed with the secret is let in', () => {
 	assert.ok(!isSigned('other', body, good));
 	assert.ok(!isSigned('s', Buffer.from('{}'), good));
 	assert.ok(!isSigned('s', body, undefined));
+});
+
+test('pictures do not travel through the workflow', () => {
+	assert.deepEqual(withoutPictures({ a: { image: 'data:image/png;base64,AAAA' }, text: 'data' }), {
+		a: { image: true },
+		text: 'data',
+	});
 });

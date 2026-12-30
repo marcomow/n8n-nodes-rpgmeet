@@ -39,6 +39,11 @@ export class RpgMeetTrigger implements INodeType {
 				required: true,
 				default: ['table.opened'],
 				options: [
+					{
+						name: 'Ambience Changed',
+						value: 'sounds.changed',
+						description: 'The background loops changed',
+					},
 					{ name: 'Background Changed', value: 'background.changed' },
 					{ name: 'Board Changed', value: 'board.changed' },
 					{
@@ -51,14 +56,25 @@ export class RpgMeetTrigger implements INodeType {
 						value: 'roll.created',
 						description: 'Hidden rolls are never sent',
 					},
+					{ name: 'Game Set Changed', value: 'gamesets.changed' },
 					{ name: 'Music Changed', value: 'music.changed' },
 					{
 						name: 'Person Changed',
 						value: 'person.changed',
 						description: 'A nickname, character or look changed',
 					},
+					{ name: 'Person Joined', value: 'person.joined' },
+					{ name: 'Person Left', value: 'person.left' },
+					{
+						name: 'Session Changed',
+						value: 'nextSession.changed',
+						description: 'The next session or its poll changed',
+					},
+					{ name: 'Sound Effect Played', value: 'sound.played' },
 					{ name: 'Spotlight Changed', value: 'spotlight.changed' },
+					{ name: 'Table Closed', value: 'table.closed', description: 'The last person left' },
 					{ name: 'Table Opened', value: 'table.opened', description: 'The first person sat down' },
+					{ name: 'Tracker Changed', value: 'trackers.changed' },
 					{ name: 'Turn Changed', value: 'initiative.changed' },
 				],
 			},
