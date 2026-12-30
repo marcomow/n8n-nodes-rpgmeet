@@ -45,7 +45,7 @@ The trigger adds a webhook to the table when you activate the workflow and remov
 
 ## Compatibility
 
-Tested with n8n 1.123.
+Tested with n8n 1.123 and 2.50.
 
 ## Development
 
