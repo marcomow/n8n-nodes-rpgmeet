@@ -1,13 +1,27 @@
 {
 	"name": "@rpgmeet/n8n-nodes-rpgmeet",
-	"version": "0.1.0",
+	"version": "0.1.1",
 	"description": "RPG Meet nodes for n8n: plan sessions, prepare scenes, roll dice and react to what happens at your table",
 	"license": "MIT",
 	"homepage": "https://rpgmeet.app/integrations",
-	"keywords": ["n8n-community-node-package", "rpg", "ttrpg", "dice", "game-master"],
-	"author": { "name": "RPG Meet", "email": "info@rpgmeet.app" },
-	"repository": { "type": "git", "url": "git+https://github.com/marcomow/n8n-nodes-rpgmeet.git" },
-	"bugs": { "url": "https://github.com/marcomow/n8n-nodes-rpgmeet/issues" },
+	"keywords": [
+		"n8n-community-node-package",
+		"rpg",
+		"ttrpg",
+		"dice",
+		"game-master"
+	],
+	"author": {
+		"name": "RPG Meet",
+		"email": "info@rpgmeet.app"
+	},
+	"repository": {
+		"type": "git",
+		"url": "git+https://github.com/marcomow/n8n-nodes-rpgmeet.git"
+	},
+	"bugs": {
+		"url": "https://github.com/marcomow/n8n-nodes-rpgmeet/issues"
+	},
 	"scripts": {
 		"build": "n8n-node build",
 		"dev": "n8n-node dev",
@@ -17,13 +31,24 @@
 		"release": "n8n-node release",
 		"prepublishOnly": "n8n-node prerelease"
 	},
-	"files": ["dist", "!dist/tsconfig.tsbuildinfo", "!dist/package.json"],
-	"publishConfig": { "access": "public" },
+	"files": [
+		"dist",
+		"!dist/tsconfig.tsbuildinfo",
+		"!dist/package.json"
+	],
+	"publishConfig": {
+		"access": "public"
+	},
 	"n8n": {
 		"n8nNodesApiVersion": 1,
 		"strict": true,
-		"credentials": ["dist/credentials/RpgMeetApi.credentials.js"],
-		"nodes": ["dist/nodes/RpgMeet/RpgMeet.node.js", "dist/nodes/RpgMeet/RpgMeetTrigger.node.js"]
+		"credentials": [
+			"dist/credentials/RpgMeetApi.credentials.js"
+		],
+		"nodes": [
+			"dist/nodes/RpgMeet/RpgMeet.node.js",
+			"dist/nodes/RpgMeet/RpgMeetTrigger.node.js"
+		]
 	},
 	"devDependencies": {
 		"@n8n/node-cli": "^1.7.4",
@@ -32,5 +57,7 @@
 		"release-it": "^21.1.0",
 		"typescript": "5.9.2"
 	},
-	"peerDependencies": { "n8n-workflow": "*" }
+	"peerDependencies": {
+		"n8n-workflow": "*"
+	}
 }
